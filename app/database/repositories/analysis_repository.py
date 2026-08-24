@@ -55,3 +55,10 @@ class AnalysisRepository:
         async for doc in self._collection.aggregate(pipeline):
             result[doc["_id"]] = doc["count"]
         return result
+
+    async def get_by_content_ids(self, content_ids: List[str]) -> Dict[str, Dict[str, Any]]:
+        cursor = self._collection.find({"content_id": {"$in": content_ids}})
+        return {doc["content_id"]: doc async for doc in cursor}
+
+    async def count_by_threat_level(self, level: str) -> int:
+        return await self._collection.count_documents({"threat_level": level})

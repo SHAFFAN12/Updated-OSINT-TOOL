@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     # --- Languages ---
     target_languages: str = "urdu,sindhi,pashto,punjabi,saraiki"
 
+    # --- Auth / Security ---
+    jwt_secret: str = "osint-jwt-secret-change-in-production"
+    salt: str = "osint_salt_change_in_production"
+
     # --- Pagination ---
     default_page_size: int = 20
     max_page_size: int = 100

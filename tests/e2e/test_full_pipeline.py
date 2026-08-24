@@ -65,7 +65,7 @@ async def test_full_search_pipeline_via_api(app_client, monkeypatch):
     assert status_body["status"] in ("completed", "partial")
     assert status_body["statistics"]["collected"] > 0
     assert len(status_body["related_terms"]) > 0
-    assert set(status_body["languages"]) == {"sindhi", "pashto", "punjabi", "saraiki"}
+    assert set(status_body["languages"]) == {"urdu", "sindhi", "pashto", "punjabi", "saraiki"}
 
     results_resp = await app_client.get(f"/api/v1/search/{search_id}/results")
     assert results_resp.status_code == 200

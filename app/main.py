@@ -19,6 +19,7 @@ from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.exceptions import AppError
 from app.core.logging import configure_logging, get_logger
+from app.core.security import SecurityHeadersMiddleware
 from app.database.indexes import create_indexes
 from app.database.mongodb import close_mongo_connection, connect_to_mongo, get_database
 
@@ -57,6 +58,8 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json",
         lifespan=lifespan,
     )
+
+    app.add_middleware(SecurityHeadersMiddleware)
 
     app.add_middleware(
         CORSMiddleware,

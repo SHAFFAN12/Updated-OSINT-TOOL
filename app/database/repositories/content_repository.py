@@ -1,4 +1,5 @@
 """Repository for the `contents` MongoDB collection."""
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -87,3 +88,35 @@ class ContentRepository:
         async for doc in self._collection.aggregate(pipeline):
             result[doc["_id"]] = doc["count"]
         return result
+
+    async def language_breakdown(self) -> Dict[str, int]:
+        pipeline = [
+            {"$match": {"processing.language": {"$exists": True, "$ne": None}}},
+            {"$group": {"_id": "$processing.language", "count": {"$sum": 1}}},
+        ]
+        result = {}
+        async for doc in self._collection.aggregate(pipeline):
+            result[doc["_id"]] = doc["count"]
+        return result
+
+    async def list_all(
+        self,
+        *,
+        relevant_only: bool = True,
+        source: Optional[str] = None,
+        language: Optional[str] = None,
+        search: Optional[str] = None,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        query: Dict[str, Any] = {}
+        if relevant_only:
+            query["processing.is_relevant"] = True
+        if source:
+            query["source"] = source.lower()
+        if language:
+            query["processing.language"] = language
+        if search:
+            query["content"] = {"$regex": re.escape(search), "$options": "i"}
+        cursor = self._collection.find(query).skip(skip).limit(limit).sort("created_at", -1)
+        return [doc async for doc in cursor]

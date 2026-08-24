@@ -14,7 +14,7 @@ async def test_mock_keyword_provider_expands_and_translates():
     expansion = await provider.expand_keyword("weapons")
     assert expansion.original_keyword == "weapons"
     assert len(expansion.related_terms) > 0
-    assert set(expansion.translations.keys()) == {"sindhi", "pashto", "punjabi", "saraiki"}
+    assert set(expansion.translations.keys()) == {"urdu", "sindhi", "pashto", "punjabi", "saraiki"}
     for terms in expansion.translations.values():
         assert len(terms) > 0
 

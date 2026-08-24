@@ -70,10 +70,13 @@ def get_collectors(settings: Settings | None = None) -> list[Collector]:
     if settings.use_mock_reddit:
         collectors.append(MockRedditCollector())
     else:
-        raise NotImplementedError(
-            "USE_MOCK_REDDIT is false but no real RedditCollector adapter is "
-            "registered in app/dependencies.py yet."
-        )
+        from app.implementations.adapters.reddit import RedditCollector
+
+        collectors.append(RedditCollector(
+            client_id=settings.reddit_client_id,
+            client_secret=settings.reddit_client_secret,
+            user_agent=settings.reddit_user_agent,
+        ))
 
     if settings.use_mock_telegram:
         collectors.append(MockTelegramCollector())
