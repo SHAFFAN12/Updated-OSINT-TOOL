@@ -9,6 +9,8 @@ httpx==0.28.1
 tenacity==9.0.0
 python-multipart==0.0.9
 google-genai==2.19.0
+beautifulsoup4==4.15.0
+duckduckgo_search==8.1.1
 
 # Testing
 pytest==8.3.3

@@ -17,6 +17,7 @@ class ContentSource(str, Enum):
     REDDIT = "reddit"
     TELEGRAM = "telegram"
     WEB = "web"
+    FACEBOOK = "facebook"
 
 
 class NormalizedContent(BaseModel):

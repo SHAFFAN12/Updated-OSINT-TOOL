@@ -1,11 +1,26 @@
 from fastapi import APIRouter, BackgroundTasks, Depends
 
-from app.dependencies import get_result_service, get_search_service
+from app.dependencies import get_keyword_service, get_result_service, get_search_service
+from app.schemas.keyword import KeywordExpansion
 from app.schemas.search import SearchCreateRequest, SearchCreateResponse, SearchStatusResponse
+from app.services.keyword_service import KeywordService
 from app.services.result_service import ResultService
 from app.services.search_service import SearchService
 
 router = APIRouter(tags=["search"])
+
+
+@router.post("/keywords", response_model=KeywordExpansion)
+@router.post("/keywords/expand", response_model=KeywordExpansion)
+async def expand_keywords(
+    payload: SearchCreateRequest,
+    keyword_service: KeywordService = Depends(get_keyword_service),
+):
+    """
+    Direct keyword expansion endpoint (Document 72.pdf spec).
+    Expands a keyword into related terms and target regional languages.
+    """
+    return await keyword_service.expand(payload.keyword)
 
 
 @router.post("/search", response_model=SearchCreateResponse, status_code=202)

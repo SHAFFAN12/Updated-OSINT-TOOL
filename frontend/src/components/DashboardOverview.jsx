@@ -17,9 +17,10 @@ export default function DashboardOverview({ stats, posts, onViewPost, onNavigate
   ];
 
   const sourceData = [
-    { name: 'Reddit', posts: stats.sources_breakdown?.reddit || 580 },
-    { name: 'Telegram', posts: stats.sources_breakdown?.telegram || 420 },
-    { name: 'Web', posts: stats.sources_breakdown?.web || 248 },
+    { name: 'Reddit', posts: stats.sources_breakdown?.reddit || 0 },
+    { name: 'Telegram', posts: stats.sources_breakdown?.telegram || 0 },
+    { name: 'Facebook', posts: stats.sources_breakdown?.facebook || 0 },
+    { name: 'Web', posts: stats.sources_breakdown?.web || 0 },
   ];
 
   const suspiciousPosts = posts.filter(p => p.analysis?.threat_level !== 'LOW');

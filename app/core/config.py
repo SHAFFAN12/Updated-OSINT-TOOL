@@ -38,11 +38,20 @@ class Settings(BaseSettings):
     telegram_api_id: str = ""
     telegram_api_hash: str = ""
 
+    # --- Web Search ---
+    web_search_api_key: str = ""
+    web_search_provider: str = "duckduckgo"
+    web_search_google_cx: str = ""
+
+    # --- Facebook ---
+    facebook_access_token: str = ""
+
     # --- Mock mode toggles ---
     use_mock_keyword_service: bool = True
     use_mock_reddit: bool = True
     use_mock_telegram: bool = True
     use_mock_web: bool = True
+    use_mock_facebook: bool = True
     use_mock_nlp: bool = True
     use_mock_ai: bool = True
 

@@ -37,6 +37,7 @@ from app.implementations.mocks.processor import MockContentProcessor
 from app.implementations.mocks.reddit import MockRedditCollector
 from app.implementations.mocks.telegram import MockTelegramCollector
 from app.implementations.mocks.web import MockWebCollector
+from app.implementations.mocks.facebook import MockFacebookCollector
 
 
 # ---------------------------------------------------------------------------
@@ -48,9 +49,7 @@ def get_keyword_provider(
 ) -> KeywordProvider:
     settings = settings or get_settings()
 
-    if settings.use_mock_keyword_service:
-        from app.implementations.mocks.keyword import MockKeywordProvider
-
+    if settings.use_mock_keyword_service or not settings.gemini_api_key:
         return MockKeywordProvider()
 
     from app.implementations.adapters.gemini_keyword_provider import (
@@ -70,29 +69,45 @@ def get_collectors(settings: Settings | None = None) -> list[Collector]:
     if settings.use_mock_reddit:
         collectors.append(MockRedditCollector())
     else:
-        from app.implementations.adapters.reddit import RedditCollector
+        if settings.reddit_client_id and settings.reddit_client_secret:
+            from app.implementations.adapters.reddit import RedditCollector
 
-        collectors.append(RedditCollector(
-            client_id=settings.reddit_client_id,
-            client_secret=settings.reddit_client_secret,
-            user_agent=settings.reddit_user_agent,
-        ))
+            collectors.append(RedditCollector(
+                client_id=settings.reddit_client_id,
+                client_secret=settings.reddit_client_secret,
+                user_agent=settings.reddit_user_agent,
+            ))
+        else:
+            from app.implementations.adapters.reddit_scraper import RedditScraperCollector
+
+            collectors.append(RedditScraperCollector(user_agent=settings.reddit_user_agent or None))
 
     if settings.use_mock_telegram:
         collectors.append(MockTelegramCollector())
     else:
-        raise NotImplementedError(
-            "USE_MOCK_TELEGRAM is false but no real TelegramCollector adapter is "
-            "registered in app/dependencies.py yet."
-        )
+        from app.implementations.adapters.telegram import TelegramCollector
+
+        collectors.append(TelegramCollector())
 
     if settings.use_mock_web:
         collectors.append(MockWebCollector())
     else:
-        raise NotImplementedError(
-            "USE_MOCK_WEB is false but no real WebCollector adapter is "
-            "registered in app/dependencies.py yet."
+        from app.implementations.adapters.web import WebCollector
+
+        collectors.append(
+            WebCollector(
+                provider=settings.web_search_provider,
+                api_key=settings.web_search_api_key,
+                google_cx=settings.web_search_google_cx,
+            )
         )
+
+    if settings.use_mock_facebook:
+        collectors.append(MockFacebookCollector())
+    else:
+        from app.implementations.adapters.facebook import FacebookCollector
+
+        collectors.append(FacebookCollector(access_token=settings.facebook_access_token))
 
     return collectors
 
@@ -101,20 +116,20 @@ def get_content_processor(settings: Settings | None = None) -> ContentProcessor:
     settings = settings or get_settings()
     if settings.use_mock_nlp:
         return MockContentProcessor()
-    raise NotImplementedError(
-        "USE_MOCK_NLP is false but no real ContentProcessor adapter is "
-        "registered in app/dependencies.py yet."
-    )
+
+    from app.implementations.adapters.nlp import RealContentProcessor
+
+    return RealContentProcessor()
 
 
 def get_ai_analyzer(settings: Settings | None = None) -> AIAnalyzer:
     settings = settings or get_settings()
-    if settings.use_mock_ai:
+    if settings.use_mock_ai or not settings.gemini_api_key:
         return MockAIAnalyzer()
-    raise NotImplementedError(
-        "USE_MOCK_AI is false but no real AIAnalyzer adapter is registered in "
-        "app/dependencies.py yet."
-    )
+
+    from app.implementations.adapters.ai_analysis import RealAIAnalyzer
+
+    return RealAIAnalyzer(api_key=settings.gemini_api_key)
 
 
 # ---------------------------------------------------------------------------
@@ -164,3 +179,10 @@ def get_result_service():
         content_repo=get_content_repository(),
         analysis_repo=get_analysis_repository(),
     )
+
+
+def get_keyword_service():
+    from app.services.keyword_service import KeywordService
+
+    settings = get_settings()
+    return KeywordService(provider=get_keyword_provider(settings))

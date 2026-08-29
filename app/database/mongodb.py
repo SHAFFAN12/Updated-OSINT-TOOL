@@ -22,20 +22,30 @@ async def connect_to_mongo() -> None:
     global _client, _db
     settings = get_settings()
     logger.info("Connecting to MongoDB at %s", settings.mongodb_uri)
-    _client = AsyncIOMotorClient(settings.mongodb_uri, serverSelectionTimeoutMS=5000)
-    _db = _client[settings.mongodb_database]
     try:
+        _client = AsyncIOMotorClient(settings.mongodb_uri, serverSelectionTimeoutMS=2000)
         await _client.admin.command("ping")
+        _db = _client[settings.mongodb_database]
         logger.info("MongoDB connection established (database=%s)", settings.mongodb_database)
     except Exception as exc:  # noqa: BLE001
-        logger.warning("MongoDB ping failed at startup: %s. The app will still start; "
-                        "requests that hit the database will fail until MongoDB is reachable.", exc)
+        logger.warning(
+            "MongoDB connection failed (%s). Falling back to in-memory mongomock database.",
+            exc,
+        )
+        import mongomock_motor
+
+        _client = mongomock_motor.AsyncMongoMockClient()
+        _db = _client[settings.mongodb_database]
+        logger.info("In-memory MongoDB initialized (database=%s)", settings.mongodb_database)
 
 
 async def close_mongo_connection() -> None:
     global _client
     if _client is not None:
-        _client.close()
+        try:
+            _client.close()
+        except Exception:
+            pass
         logger.info("MongoDB connection closed")
 
 

@@ -13,15 +13,22 @@ import SettingsView from '../components/SettingsView';
 import LoginView from '../components/LoginView';
 
 import { fetchHealth, fetchDashboardStats, fetchPosts } from '../services/api';
-import { MOCK_POSTS, MOCK_STATS } from '../services/mockData';
-
+ 
 export default function Home() {
   const [currentUser, setCurrentUser] = useState(null);   // null = not yet checked
   const [authReady, setAuthReady] = useState(false);      // true once localStorage checked
 
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [stats, setStats] = useState(MOCK_STATS);
-  const [posts, setPosts] = useState(MOCK_POSTS);
+  const [stats, setStats] = useState({
+    total_posts: 0,
+    suspicious_posts: 0,
+    high_threats: 0,
+    critical_threats: 0,
+    threat_distribution: { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 },
+    sources_breakdown: { reddit: 0, telegram: 0, web: 0 },
+    languages_breakdown: {},
+  });
+  const [posts, setPosts] = useState([]);
   const [selectedPost, setSelectedPost] = useState(null);
   const [dbStatus, setDbStatus] = useState('MongoDB');
 
@@ -81,8 +88,16 @@ export default function Home() {
     localStorage.removeItem('osint_user');
     setCurrentUser(null);
     setActiveTab('dashboard');
-    setPosts(MOCK_POSTS);
-    setStats(MOCK_STATS);
+    setPosts([]);
+    setStats({
+      total_posts: 0,
+      suspicious_posts: 0,
+      high_threats: 0,
+      critical_threats: 0,
+      threat_distribution: { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 },
+      sources_breakdown: { reddit: 0, telegram: 0, web: 0 },
+      languages_breakdown: {},
+    });
   };
 
   // ─── Search complete handler ──────────────────────────────────────────────────

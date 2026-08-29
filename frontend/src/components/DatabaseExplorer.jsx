@@ -23,7 +23,7 @@ export default function DatabaseExplorer({ dbStatus, posts, stats }) {
   };
 
   const collections = [
-    { name: 'posts', label: 'posts (OSINT Evidence)', count: posts.length, desc: 'Stores normalized Reddit, Telegram, and Web documents with embedded AI analyses' },
+    { name: 'posts', label: 'posts (OSINT Evidence)', count: posts.length, desc: 'Stores normalized Reddit, Telegram, Facebook, and Web documents with embedded AI analyses' },
     { name: 'keywords', label: 'keywords (Intelligence)', count: 2, desc: 'Stores root monitoring terms, related expanded terms, and target regional languages' },
     { name: 'users', label: 'users (RBAC)', count: 2, desc: 'Analyst and administrator user credentials and roles' },
     { name: 'search_sessions', label: 'search_sessions', count: 1, desc: 'Telemetry audit log of multi-source intelligence search sessions' }

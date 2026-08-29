@@ -270,6 +270,7 @@ export default function KeywordSearch({ onSearchComplete }) {
               {[
                 { key: 'reddit', label: 'Reddit Collector' },
                 { key: 'telegram', label: 'Telegram Collector' },
+                { key: 'facebook', label: 'Facebook Collector' },
                 { key: 'web', label: 'Web Feed Collector' },
               ].map(({ key, label }) => {
                 const s = status.source_status?.[key];

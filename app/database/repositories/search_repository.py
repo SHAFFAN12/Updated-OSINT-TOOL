@@ -27,7 +27,7 @@ class SearchRepository:
             "languages": languages,
             "status": SearchStatus.PENDING.value,
             "statistics": {"collected": 0, "relevant": 0, "analyzed": 0},
-            "source_status": {"reddit": None, "telegram": None, "web": None},
+            "source_status": {"reddit": None, "telegram": None, "facebook": None, "web": None},
             "error": None,
             "created_at": now,
             "completed_at": None,

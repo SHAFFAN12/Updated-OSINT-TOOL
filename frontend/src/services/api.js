@@ -37,7 +37,7 @@ export async function fetchHealth() {
     if (!res.ok) throw new Error("Health check failed");
     return await res.json();
   } catch {
-    return { status: "standalone", database: "Offline", timestamp: new Date().toISOString() };
+    return { status: "offline", database: "Offline", timestamp: new Date().toISOString() };
   }
 }
 
@@ -47,7 +47,15 @@ export async function fetchDashboardStats() {
     if (!res.ok) throw new Error();
     return await res.json();
   } catch {
-    return MOCK_STATS;
+    return {
+      total_posts: 0,
+      suspicious_posts: 0,
+      high_threats: 0,
+      critical_threats: 0,
+      threat_distribution: { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 },
+      sources_breakdown: { reddit: 0, telegram: 0, web: 0 },
+      languages_breakdown: {},
+    };
   }
 }
 
@@ -64,22 +72,7 @@ export async function fetchPosts(filters = {}) {
     const data = await res.json();
     return data.map(normalizePost);
   } catch {
-    let filtered = [...MOCK_POSTS];
-    if (filters.source && filters.source !== "all")
-      filtered = filtered.filter(p => p.source.toLowerCase() === filters.source.toLowerCase());
-    if (filters.threat_level && filters.threat_level !== "all")
-      filtered = filtered.filter(p => p.analysis?.threat_level === filters.threat_level.toUpperCase());
-    if (filters.language && filters.language !== "all")
-      filtered = filtered.filter(p => p.detected_language.toLowerCase() === filters.language.toLowerCase());
-    if (filters.search) {
-      const q = filters.search.toLowerCase();
-      filtered = filtered.filter(p =>
-        p.content.toLowerCase().includes(q) ||
-        (p.title && p.title.toLowerCase().includes(q)) ||
-        p.matched_keywords.some(k => k.toLowerCase().includes(q))
-      );
-    }
-    return filtered;
+    return [];
   }
 }
 

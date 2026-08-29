@@ -70,9 +70,10 @@ export default function ResultsView({ posts, onViewPost }) {
               onChange={(e) => setSourceFilter(e.target.value)}
               className="input-cyber py-1.5 text-xs"
             >
-              <option value="all">All Sources (Reddit, Telegram, Web)</option>
+              <option value="all">All Sources (Reddit, Telegram, Facebook, Web)</option>
               <option value="reddit">Reddit</option>
               <option value="telegram">Telegram</option>
+              <option value="facebook">Facebook</option>
               <option value="web">Web Feed</option>
             </select>
           </div>
@@ -124,8 +125,22 @@ export default function ResultsView({ posts, onViewPost }) {
         </div>
       </div>
 
+      {filteredPosts.length === 0 && (
+        <div className="glass-card p-12 text-center space-y-3">
+          <div className="inline-flex p-3 rounded-full bg-slate-100 text-slate-400">
+            <Search size={24} />
+          </div>
+          <h3 className="text-base font-bold text-slate-800">No Intelligence Records Found</h3>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            {posts.length === 0
+              ? "No live data has been collected yet. Navigate to the Keyword Intelligence tab to run a live multi-source search."
+              : "No collected records match your current filter criteria."}
+          </p>
+        </div>
+      )}
+
       {/* Grid Cards View */}
-      {viewMode === 'cards' && (
+      {viewMode === 'cards' && filteredPosts.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredPosts.map((post) => (
             <div key={post.id} className="glass-card p-5 space-y-4 flex flex-col justify-between hover:border-sky-300">
@@ -136,6 +151,7 @@ export default function ResultsView({ posts, onViewPost }) {
                     <span className="p-1.5 rounded bg-slate-100 text-sky-700 font-bold uppercase text-xs font-mono flex items-center gap-1 border border-slate-200">
                       {post.source === 'reddit' && <MessageSquare size={13} className="text-amber-600" />}
                       {post.source === 'telegram' && <SendIcon size={13} className="text-sky-600" />}
+                      {post.source === 'facebook' && <FacebookIcon size={13} className="text-blue-600" />}
                       {post.source === 'web' && <Globe size={13} className="text-emerald-600" />}
                       {post.source}
                     </span>
@@ -190,7 +206,7 @@ export default function ResultsView({ posts, onViewPost }) {
       )}
 
       {/* Table View */}
-      {viewMode === 'table' && (
+      {viewMode === 'table' && filteredPosts.length > 0 && (
         <div className="glass-card p-4 overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -209,6 +225,7 @@ export default function ResultsView({ posts, onViewPost }) {
                   <td className="p-3 font-semibold capitalize text-slate-900 flex items-center gap-2">
                     {post.source === 'reddit' && <MessageSquare size={14} className="text-amber-600" />}
                     {post.source === 'telegram' && <SendIcon size={14} className="text-sky-600" />}
+                    {post.source === 'facebook' && <FacebookIcon size={14} className="text-blue-600" />}
                     {post.source === 'web' && <Globe size={14} className="text-emerald-600" />}
                     {post.source}
                   </td>
@@ -244,6 +261,14 @@ function SendIcon({ size, className }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <line x1="22" y1="2" x2="11" y2="13"></line>
       <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+    </svg>
+  );
+}
+
+function FacebookIcon({ size, className }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
     </svg>
   );
 }
